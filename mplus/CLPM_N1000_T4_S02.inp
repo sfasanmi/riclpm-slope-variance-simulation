@@ -1,0 +1,74 @@
+TITLE: PSYC 7865 simulation - CLPM_N1000_T4_S02
+  Analysis model CLPM; N = 1000; T = 4; slope variance = 0.02
+
+MONTECARLO:
+  NAMES = x1-x4 y1-y4;
+  NOBSERVATIONS = 1000;
+  NREPS = 500;
+  SEED = 31224;
+  RESULTS = res_CLPM_N1000_T4_S02.dat;
+
+MODEL POPULATION:
+  ! Bivariate LCM-SR (true model)
+  ix sx | x1@0 x2@1 x3@2 x4@3;
+  iy sy | y1@0 y2@1 y3@2 y4@3;
+  [ix*0 sx*.25 iy*0 sy*.15];
+  ix*1 iy*1;
+  ix WITH iy*.3;
+  sx*0.02 sy*0.02;
+  sx WITH sy*0.006;
+  ix WITH sx*-0.02828;
+  iy WITH sy*-0.02828;
+  ix WITH sy@0;
+  iy WITH sx@0;
+  ! Within-person structured residuals
+  ex1 BY x1@1;
+  ey1 BY y1@1;
+  ex2 BY x2@1;
+  ey2 BY y2@1;
+  ex3 BY x3@1;
+  ey3 BY y3@1;
+  ex4 BY x4@1;
+  ey4 BY y4@1;
+  x1-x4@0; y1-y4@0;
+  ex2 ON ex1*.4 ey1*0;
+  ey2 ON ey1*.4 ex1*.2;
+  ex3 ON ex2*.4 ey2*0;
+  ey3 ON ey2*.4 ex2*.2;
+  ex4 ON ex3*.4 ey3*0;
+  ey4 ON ey3*.4 ex3*.2;
+  ex1*1 ey1*1;
+  ex1 WITH ey1*.3;
+  ex2*.84 ey2*.75;
+  ex2 WITH ey2*.15;
+  ex3*.84 ey3*.75;
+  ex3 WITH ey3*.15;
+  ex4*.84 ey4*.75;
+  ex4 WITH ey4*.15;
+  ix iy sx sy WITH ex1@0 ey1@0;
+
+ANALYSIS:
+  ESTIMATOR = ML;
+
+MODEL:
+  ! Cross-lagged panel model (no between-person part)
+  x2 ON x1*.4 (ax);
+  x2 ON y1*0 (gyx);
+  y2 ON y1*.4 (ay);
+  y2 ON x1*.2 (gxy);
+  x3 ON x2*.4 (ax);
+  x3 ON y2*0 (gyx);
+  y3 ON y2*.4 (ay);
+  y3 ON x2*.2 (gxy);
+  x4 ON x3*.4 (ax);
+  x4 ON y3*0 (gyx);
+  y4 ON y3*.4 (ay);
+  y4 ON x3*.2 (gxy);
+  ! Wave-1 scores modeled so log-likelihoods (AIC/BIC) are comparable
+  [x1 y1]; x1*1 y1*1;
+  x1 WITH y1*.3;
+  x2 WITH y2;
+  x3 WITH y3;
+  x4 WITH y4;
+
+OUTPUT: TECH9;

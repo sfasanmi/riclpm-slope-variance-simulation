@@ -1,0 +1,94 @@
+TITLE: PSYC 7865 simulation - LCMSR_N1000_T4_S06
+  Analysis model LCMSR; N = 1000; T = 4; slope variance = 0.06
+
+MONTECARLO:
+  NAMES = x1-x4 y1-y4;
+  NOBSERVATIONS = 1000;
+  NREPS = 500;
+  SEED = 32341;
+  RESULTS = res_LCMSR_N1000_T4_S06.dat;
+
+MODEL POPULATION:
+  ! Bivariate LCM-SR (true model)
+  ix sx | x1@0 x2@1 x3@2 x4@3;
+  iy sy | y1@0 y2@1 y3@2 y4@3;
+  [ix*0 sx*.25 iy*0 sy*.15];
+  ix*1 iy*1;
+  ix WITH iy*.3;
+  sx*0.06 sy*0.06;
+  sx WITH sy*0.018;
+  ix WITH sx*-0.04899;
+  iy WITH sy*-0.04899;
+  ix WITH sy@0;
+  iy WITH sx@0;
+  ! Within-person structured residuals
+  ex1 BY x1@1;
+  ey1 BY y1@1;
+  ex2 BY x2@1;
+  ey2 BY y2@1;
+  ex3 BY x3@1;
+  ey3 BY y3@1;
+  ex4 BY x4@1;
+  ey4 BY y4@1;
+  x1-x4@0; y1-y4@0;
+  ex2 ON ex1*.4 ey1*0;
+  ey2 ON ey1*.4 ex1*.2;
+  ex3 ON ex2*.4 ey2*0;
+  ey3 ON ey2*.4 ex2*.2;
+  ex4 ON ex3*.4 ey3*0;
+  ey4 ON ey3*.4 ex3*.2;
+  ex1*1 ey1*1;
+  ex1 WITH ey1*.3;
+  ex2*.84 ey2*.75;
+  ex2 WITH ey2*.15;
+  ex3*.84 ey3*.75;
+  ex3 WITH ey3*.15;
+  ex4*.84 ey4*.75;
+  ex4 WITH ey4*.15;
+  ix iy sx sy WITH ex1@0 ey1@0;
+
+ANALYSIS:
+  ESTIMATOR = ML;
+
+MODEL:
+  ! Latent curve model with structured residuals
+  ix sx | x1@0 x2@1 x3@2 x4@3;
+  iy sy | y1@0 y2@1 y3@2 y4@3;
+  [ix*0 sx*.25 iy*0 sy*.15];
+  ix*1 iy*1 sx*0.06 sy*0.06;
+  ix WITH iy sx sy;
+  iy WITH sx sy;
+  sx WITH sy;
+  ! Within-person structured residuals
+  ex1 BY x1@1;
+  ey1 BY y1@1;
+  ex2 BY x2@1;
+  ey2 BY y2@1;
+  ex3 BY x3@1;
+  ey3 BY y3@1;
+  ex4 BY x4@1;
+  ey4 BY y4@1;
+  x1-x4@0; y1-y4@0;
+  ex2 ON ex1*.4 (ax);
+  ex2 ON ey1*0 (gyx);
+  ey2 ON ey1*.4 (ay);
+  ey2 ON ex1*.2 (gxy);
+  ex3 ON ex2*.4 (ax);
+  ex3 ON ey2*0 (gyx);
+  ey3 ON ey2*.4 (ay);
+  ey3 ON ex2*.2 (gxy);
+  ex4 ON ex3*.4 (ax);
+  ex4 ON ey3*0 (gyx);
+  ey4 ON ey3*.4 (ay);
+  ey4 ON ex3*.2 (gxy);
+  ex1*1 ey1*1;
+  ex1 WITH ey1*.3;
+  ex2*.84 ey2*.75;
+  ex2 WITH ey2*.15;
+  ex3*.84 ey3*.75;
+  ex3 WITH ey3*.15;
+  ex4*.84 ey4*.75;
+  ex4 WITH ey4*.15;
+  ix iy sx sy WITH ex1@0 ey1@0;
+
+OUTPUT: TECH9;

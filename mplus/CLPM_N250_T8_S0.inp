@@ -1,0 +1,118 @@
+TITLE: PSYC 7865 simulation - CLPM_N250_T8_S0
+  Analysis model CLPM; N = 250; T = 8; slope variance = 0
+
+MONTECARLO:
+  NAMES = x1-x8 y1-y8;
+  NOBSERVATIONS = 250;
+  NREPS = 500;
+  SEED = 16703;
+  RESULTS = res_CLPM_N250_T8_S0.dat;
+
+MODEL POPULATION:
+  ! Bivariate LCM-SR (true model)
+  ix sx | x1@0 x2@1 x3@2 x4@3 x5@4 x6@5 x7@6 x8@7;
+  iy sy | y1@0 y2@1 y3@2 y4@3 y5@4 y6@5 y7@6 y8@7;
+  [ix*0 sx*.25 iy*0 sy*.15];
+  ix*1 iy*1;
+  ix WITH iy*.3;
+  sx@0 sy@0;
+  sx WITH sy@0;
+  ix WITH sx@0;
+  iy WITH sy@0;
+  ix WITH sy@0;
+  iy WITH sx@0;
+  ! Within-person structured residuals
+  ex1 BY x1@1;
+  ey1 BY y1@1;
+  ex2 BY x2@1;
+  ey2 BY y2@1;
+  ex3 BY x3@1;
+  ey3 BY y3@1;
+  ex4 BY x4@1;
+  ey4 BY y4@1;
+  ex5 BY x5@1;
+  ey5 BY y5@1;
+  ex6 BY x6@1;
+  ey6 BY y6@1;
+  ex7 BY x7@1;
+  ey7 BY y7@1;
+  ex8 BY x8@1;
+  ey8 BY y8@1;
+  x1-x8@0; y1-y8@0;
+  ex2 ON ex1*.4 ey1*0;
+  ey2 ON ey1*.4 ex1*.2;
+  ex3 ON ex2*.4 ey2*0;
+  ey3 ON ey2*.4 ex2*.2;
+  ex4 ON ex3*.4 ey3*0;
+  ey4 ON ey3*.4 ex3*.2;
+  ex5 ON ex4*.4 ey4*0;
+  ey5 ON ey4*.4 ex4*.2;
+  ex6 ON ex5*.4 ey5*0;
+  ey6 ON ey5*.4 ex5*.2;
+  ex7 ON ex6*.4 ey6*0;
+  ey7 ON ey6*.4 ex6*.2;
+  ex8 ON ex7*.4 ey7*0;
+  ey8 ON ey7*.4 ex7*.2;
+  ex1*1 ey1*1;
+  ex1 WITH ey1*.3;
+  ex2*.84 ey2*.75;
+  ex2 WITH ey2*.15;
+  ex3*.84 ey3*.75;
+  ex3 WITH ey3*.15;
+  ex4*.84 ey4*.75;
+  ex4 WITH ey4*.15;
+  ex5*.84 ey5*.75;
+  ex5 WITH ey5*.15;
+  ex6*.84 ey6*.75;
+  ex6 WITH ey6*.15;
+  ex7*.84 ey7*.75;
+  ex7 WITH ey7*.15;
+  ex8*.84 ey8*.75;
+  ex8 WITH ey8*.15;
+  ix iy sx sy WITH ex1@0 ey1@0;
+
+ANALYSIS:
+  ESTIMATOR = ML;
+
+MODEL:
+  ! Cross-lagged panel model (no between-person part)
+  x2 ON x1*.4 (ax);
+  x2 ON y1*0 (gyx);
+  y2 ON y1*.4 (ay);
+  y2 ON x1*.2 (gxy);
+  x3 ON x2*.4 (ax);
+  x3 ON y2*0 (gyx);
+  y3 ON y2*.4 (ay);
+  y3 ON x2*.2 (gxy);
+  x4 ON x3*.4 (ax);
+  x4 ON y3*0 (gyx);
+  y4 ON y3*.4 (ay);
+  y4 ON x3*.2 (gxy);
+  x5 ON x4*.4 (ax);
+  x5 ON y4*0 (gyx);
+  y5 ON y4*.4 (ay);
+  y5 ON x4*.2 (gxy);
+  x6 ON x5*.4 (ax);
+  x6 ON y5*0 (gyx);
+  y6 ON y5*.4 (ay);
+  y6 ON x5*.2 (gxy);
+  x7 ON x6*.4 (ax);
+  x7 ON y6*0 (gyx);
+  y7 ON y6*.4 (ay);
+  y7 ON x6*.2 (gxy);
+  x8 ON x7*.4 (ax);
+  x8 ON y7*0 (gyx);
+  y8 ON y7*.4 (ay);
+  y8 ON x7*.2 (gxy);
+  ! Wave-1 scores modeled so log-likelihoods (AIC/BIC) are comparable
+  [x1 y1]; x1*1 y1*1;
+  x1 WITH y1*.3;
+  x2 WITH y2;
+  x3 WITH y3;
+  x4 WITH y4;
+  x5 WITH y5;
+  x6 WITH y6;
+  x7 WITH y7;
+  x8 WITH y8;
+
+OUTPUT: TECH9;

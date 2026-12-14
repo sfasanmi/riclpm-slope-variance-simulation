@@ -1,0 +1,71 @@
+PSYC 7865 SIMULATION - HOW TO RUN IN MPLUS
+==========================================
+
+WHAT IS IN THIS FOLDER
+- 00_CHECK_LCMSR_T4_S06.inp and 00_CHECK_RICLPM_T4_S06.inp
+    One huge sample (N = 100,000). Run these first to confirm the setup works.
+- 81 simulation files named MODEL_N###_T#_S##.inp
+    MODEL = CLPM, RICLPM, or LCMSR
+    N     = 250, 500, 1000 (sample size)
+    T     = 4, 6, 8 (number of waves)
+    S0 / S02 / S06 = slope variance 0, .02, .06
+  The three models in the same condition share one SEED, so they are fit to the
+  SAME 500 datasets.
+- run_all_windows.bat / run_all_mac.command - run every .inp file in one go.
+
+STEP 1 - COPY THE FOLDER
+Unzip and put the folder somewhere with a short path and no spaces if possible,
+for example C:\PSYC7865_Sim. Mplus writes each .out and res_*.dat file next to
+its .inp file.
+
+STEP 2 - RUN THE TWO CHECK FILES
+Open each 00_CHECK file in Mplus and click RUN.
+- LCMSR check: estimates should be very close to the true values
+  (cross-lag gxy about .20, gyx about 0, autoregressions about .40).
+- RICLPM check: this model is wrong on purpose (slope variance .06), so its
+  cross-lags will be off. That difference is what the study measures.
+If either file gives an error, fix it before running anything else.
+
+STEP 3 - PILOT (OPTIONAL, RECOMMENDED)
+Open LCMSR_N250_T4_S0.inp and LCMSR_N1000_T8_S06.inp, change NREPS = 500 to
+NREPS = 50, save under a new name (e.g., PILOT_...), and run. Check that most
+replications complete (see "Number of replications: Completed").
+
+STEP 4 - RUN EVERYTHING
+Windows: double-click run_all_windows.bat.
+  If Mplus is not in C:\Program Files\Mplus\, right-click the .bat file,
+  choose Edit, and change the MPLUS= line.
+Mac: double-click run_all_mac.command (edit the MPLUS= line if needed).
+Or open each .inp file in Mplus and click RUN.
+The large LCMSR files (T = 8, N = 1000) take longest. Leave the computer on.
+
+STEP 5 - READ THE RESULTS (each .out file)
+In MODEL RESULTS, Monte Carlo output has these columns:
+  Population | Average | Std. Dev. | S.E. Average | M.S.E. | 95% Cover | % Sig Coeff
+
+Focal rows (paths are equal across waves, so read the first one):
+  Model     X -> Y (true .20)    Y -> X (true 0)
+  CLPM      Y2 ON X1             X2 ON Y1
+  RICLPM    WY2 ON WX1           WX2 ON WY1
+  LCMSR     EY2 ON EX1           EX2 ON EY1
+
+Compute:
+  Relative bias (X -> Y) = (Average - .20) / .20     acceptable if |RB| < .10
+  Bias (Y -> X)          = Average - 0
+  RMSE                   = square root of M.S.E.
+  Coverage               = 95% Cover                 acceptable .925 to .975
+  Power (X -> Y)         = % Sig Coeff on the X -> Y row
+  Type I error (Y -> X)  = % Sig Coeff on the Y -> X row  acceptable .025-.075
+  Convergence            = Completed / Requested replications (top of output)
+  Fit                    = Chi-square "Proportions Observed" at .05 = rejection
+                           rate; mean RMSEA, CFI, SRMR; mean AIC and BIC.
+Note: the "Population" column for non-focal parameters of the wrong models
+(CLPM, RICLPM) is only a starting value; ignore coverage for those rows.
+
+STEP 6 - AIC/BIC MODEL SELECTION PER REPLICATION
+Each run saves res_<file>.dat with one record per replication. The end of each
+.out file lists the order of the saved values. Open the three res_ files for one
+condition in Excel, line them up by replication, and count how often each model
+has the lowest AIC and BIC.
+
+TECH9 at the end of each output lists any replication with errors.
